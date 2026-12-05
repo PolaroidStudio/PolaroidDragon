@@ -1,7 +1,7 @@
 package studio.polaroid.polaroiddragon.listener;
 
 import studio.polaroid.polaroiddragon.manager.DragonManager;
-import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -19,8 +19,8 @@ public class DragonDamageListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDragonDamage(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof EnderDragon dragon)) return;
-        if (!dragonManager.isEventDragon(dragon)) return;
+        if (!(event.getEntity() instanceof LivingEntity mob)) return;
+        if (!dragonManager.isEventDragon(mob)) return;
 
         Player damager = extractPlayer(event.getDamager());
         if (damager == null) return;

@@ -7,13 +7,11 @@ import studio.polaroid.polaroiddragon.manager.MessageManager;
 import studio.polaroid.polaroiddragon.manager.StatsManager;
 import studio.polaroid.polaroiddragon.util.ColorUtil;
 import studio.polaroid.polaroiddragon.util.TimeUtil;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -113,13 +111,10 @@ public class DragonMenu {
             name = messages.component("info.status-active");
             lore = new ArrayList<>();
 
-            EnderDragon dragon = dragonManager.getActiveDragon();
+            LivingEntity dragon = dragonManager.getActiveDragon();
             if (dragon != null) {
                 double hp = dragon.getHealth();
-                // The attribute instance is nullable per the API contract, and a health bar
-                // is not worth an NPE that would take the whole menu down with it.
-                AttributeInstance maxHealth = dragon.getAttribute(Attribute.GENERIC_MAX_HEALTH);
-                double maxHp = maxHealth != null ? maxHealth.getValue() : dragon.getMaxHealth();
+                double maxHp = DragonManager.maxHealthOf(dragon);
                 // The health bar is a generated legacy &-string, not a message key, so it is
                 // the one lore line that still has to be parsed here.
                 lore.add(colorize(buildHealthBar(hp, maxHp)));

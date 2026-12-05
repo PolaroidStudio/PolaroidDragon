@@ -16,7 +16,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
@@ -233,11 +233,11 @@ public class DragonCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(messages.component("info.title"));
         if (dragonManager.isEventActive()) {
             sender.sendMessage(messages.component("info.status-active"));
-            EnderDragon d = dragonManager.getActiveDragon();
+            LivingEntity d = dragonManager.getActiveDragon();
             if (d != null) {
                 sender.sendMessage(messages.component("info.hp", Map.of(
                         "{current}", String.format("%.0f", d.getHealth()),
-                        "{max}", String.format("%.0f", d.getMaxHealth())
+                        "{max}", String.format("%.0f", DragonManager.maxHealthOf(d))
                 )));
             }
             sender.sendMessage(messages.component("info.participants", Map.of(

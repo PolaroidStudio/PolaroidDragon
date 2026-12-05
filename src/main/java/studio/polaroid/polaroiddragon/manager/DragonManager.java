@@ -2,6 +2,7 @@ package studio.polaroid.polaroiddragon.manager;
 
 import studio.polaroid.polaroiddragon.PolaroidDragon;
 import studio.polaroid.polaroiddragon.hook.FancyNpcsHook;
+import studio.polaroid.polaroiddragon.hook.MythicMobsHook;
 import studio.polaroid.polaroiddragon.util.ColorUtil;
 import studio.polaroid.polaroiddragon.util.NotificationSender;
 import studio.polaroid.polaroiddragon.util.TimeUtil;
@@ -10,6 +11,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -111,7 +113,7 @@ public class DragonManager {
      * Adopts a previously spawned event dragon after a restart.
      *
      * <p>Only a dragon carrying this plugin's persistent tag is adopted. Adopting
-     * any {@link EnderDragon} would claim the vanilla End dragon and leave
+     * any {@link LivingEntity} would claim the vanilla End dragon and leave
      * {@code eventActive} stuck at true, which permanently suppresses the
      * scheduler.
      */
@@ -119,7 +121,7 @@ public class DragonManager {
         World world = getConfiguredWorld();
         if (world == null) return;
 
-        for (EnderDragon dragon : world.getEntitiesByClass(EnderDragon.class)) {
+        for (LivingEntity dragon : world.getLivingEntities()) {
             if (!isTaggedEventDragon(dragon)) continue;
             activeDragonUUID = dragon.getUniqueId();
             eventActive = true;
@@ -320,24 +322,32 @@ public class DragonManager {
         }
         final double health = configuredHealth;
 
-        EnderDragon dragon;
-        try {
-            dragon = world.spawn(new Location(world, x, y, z), EnderDragon.class, d -> {
-                AttributeInstance maxHealth = d.getAttribute(Attribute.GENERIC_MAX_HEALTH);
-                if (maxHealth != null) maxHealth.setBaseValue(health);
-                d.setHealth(Math.min(health, d.getMaxHealth()));
+        LivingEntity boss = null;
+        String mythicMobId = plugin.getConfig().getString("dragon.mythic-mob", "").trim();
+        if (!mythicMobId.isBlank()) {
+            if (MythicMobsHook.isAvailable()) {
+                double level = Math.max(1.0, plugin.getConfig().getDouble("dragon.mythic-mob-level", 1.0));
+                boss = MythicMobsHook.spawn(mythicMobId, new Location(world, x, y, z), level, plugin.getLogger());
+                if (boss == null) {
+                    plugin.getLogger().severe("MythicMob '" + mythicMobId
+                            + "' could not be spawned; falling back to the vanilla Ender Dragon.");
+                } else {
+                    // MythicMobs owns health and name. The tag is all this plugin adds,
+                    // so a restart can adopt the boss.
+                    boss.getPersistentDataContainer().set(eventDragonKey, PersistentDataType.BYTE, (byte) 1);
+                }
+            } else {
+                plugin.getLogger().warning("dragon.mythic-mob is '" + mythicMobId
+                        + "' but MythicMobs is not installed or enabled; falling back to the vanilla Ender Dragon.");
+            }
+        }
 
-                String rawName = plugin.getConfig().getString("dragon.name", "<dark_purple><bold>Ancestral Dragon");
-                d.customName(ColorUtil.component(rawName));
-                d.setCustomNameVisible(true);
-                // Written before the entity is added to the world so a restart can
-                // tell this dragon apart from the vanilla End dragon.
-                d.getPersistentDataContainer().set(eventDragonKey, PersistentDataType.BYTE, (byte) 1);
-            });
-        } catch (Exception e) {
-            plugin.getLogger().severe("Could not spawn the event dragon: " + e.getMessage());
-            scheduleNextEvent();
-            return;
+        if (boss == null) {
+            boss = spawnVanillaDragon(world, x, y, z, health);
+            if (boss == null) {
+                scheduleNextEvent();
+                return;
+            }
         }
 
         // A dragon spawned outside a DragonBattle starts in HOVER, which is
@@ -351,22 +361,48 @@ public class DragonManager {
         // one per End world, it is obtained rather than created, and it exposes
         // no way to hand it a dragon we spawned — its initiateRespawn() summons
         // its own vanilla dragon, without our health, name or event tag.
-        dragon.setPhase(EnderDragon.Phase.CIRCLING);
+        if (boss instanceof EnderDragon enderDragon) {
+            enderDragon.setPhase(EnderDragon.Phase.CIRCLING);
+        }
 
-        activeDragonUUID = dragon.getUniqueId();
+        activeDragonUUID = boss.getUniqueId();
         eventActive = true;
         // Re-arm the payout guard for this new event.
         endingEvent.set(false);
         damageTracker.reset();
         eventStateStore.clear();
 
-        setupBossBar(dragon);
+        setupBossBar(boss);
         scheduleTimeout();
         // Persist the deadline now, so a restart resumes the remaining time
         // instead of arming a fresh full timeout.
         persistEventState();
         NotificationSender.send(plugin.getConfig(), "phases.spawn.notification", new HashMap<>());
         discordWebhookManager.sendSpawn();
+    }
+
+    /**
+     * Spawns the vanilla Ender Dragon with the configured health and name, tagged as the
+     * event dragon. Returns null, after logging, when the world refuses the spawn.
+     */
+    private LivingEntity spawnVanillaDragon(World world, double x, double y, double z, double health) {
+        try {
+            return world.spawn(new Location(world, x, y, z), EnderDragon.class, d -> {
+                AttributeInstance maxHealth = d.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+                if (maxHealth != null) maxHealth.setBaseValue(health);
+                d.setHealth(Math.min(health, maxHealthOf(d)));
+
+                String rawName = plugin.getConfig().getString("dragon.name", "<dark_purple><bold>Ancestral Dragon");
+                d.customName(ColorUtil.component(rawName));
+                d.setCustomNameVisible(true);
+                // Written before the entity is added to the world so a restart can
+                // tell this dragon apart from the vanilla End dragon.
+                d.getPersistentDataContainer().set(eventDragonKey, PersistentDataType.BYTE, (byte) 1);
+            });
+        } catch (Exception e) {
+            plugin.getLogger().severe("Could not spawn the event dragon: " + e.getMessage());
+            return null;
+        }
     }
 
     /** Writes the current ledger and deadline so a restart can resume the fight. */
@@ -429,7 +465,7 @@ public class DragonManager {
             public void run() {
                 if (!eventActive) return;
                 plugin.getLogger().info("Dragon timeout reached. Processing rewards.");
-                EnderDragon dragon = getActiveDragon();
+                LivingEntity dragon = getActiveDragon();
                 handleEventEnd(dragon, null, true);
                 if (dragon != null) dragon.remove();
             }
@@ -440,7 +476,7 @@ public class DragonManager {
     //  BOSSBAR
     // ─────────────────────────────────────────────
 
-    private void setupBossBar(EnderDragon dragon) {
+    private void setupBossBar(LivingEntity dragon) {
         if (!plugin.getConfig().getBoolean("bossbar.enabled")) return;
         removeBossBar();
 
@@ -458,18 +494,18 @@ public class DragonManager {
         Bukkit.getOnlinePlayers().forEach(p -> p.showBossBar(bossBar));
 
         cachedHealth    = dragon.getHealth();
-        cachedMaxHealth = dragon.getMaxHealth();
+        cachedMaxHealth = maxHealthOf(dragon);
 
         bossBarTask = new BukkitRunnable() {
             private String lastRendered = null;
 
             @Override
             public void run() {
-                EnderDragon d = getActiveDragon();
+                LivingEntity d = getActiveDragon();
                 if (d == null || !eventActive) { cancel(); return; }
 
                 double health = d.getHealth();
-                double maxHealth = d.getMaxHealth();
+                double maxHealth = maxHealthOf(d);
 
                 // Publish for the placeholders, which run off the main thread and
                 // must not walk the world entity list themselves.
@@ -510,7 +546,7 @@ public class DragonManager {
     // ─────────────────────────────────────────────
 
     /** Called from DragonDeathListener when the event dragon dies. */
-    public void handleDragonDeath(EnderDragon dragon, Player killer) {
+    public void handleDragonDeath(LivingEntity dragon, Player killer) {
         if (!dragon.getUniqueId().equals(activeDragonUUID)) return;
         handleEventEnd(dragon, killer, false);
     }
@@ -522,7 +558,7 @@ public class DragonManager {
      * @param killer   the player who landed the final blow (null on timeout or with no killer)
      * @param timeout  true when the event ended because time ran out
      */
-    private void handleEventEnd(EnderDragon dragon, Player killer, boolean timeout) {
+    private void handleEventEnd(LivingEntity dragon, Player killer, boolean timeout) {
         // Exactly once per event. The timeout task, the death listener and an
         // admin stop can all reach this; a second pass would pay every reward
         // and every command a second time.
@@ -737,7 +773,7 @@ public class DragonManager {
     }
 
     /** Verifies by UUID that the dragon is the event dragon. */
-    public boolean isEventDragon(EnderDragon dragon) {
+    public boolean isEventDragon(LivingEntity dragon) {
         return eventActive && activeDragonUUID != null
                 && dragon.getUniqueId().equals(activeDragonUUID);
     }
@@ -754,7 +790,7 @@ public class DragonManager {
      */
     public void stopEvent() {
         // Resolve the entity before the UUID is cleared, otherwise it is unreachable.
-        EnderDragon dragon = getActiveDragon();
+        LivingEntity dragon = getActiveDragon();
 
         // Clear the state BEFORE removing the entity. Removing a dragon can
         // surface a death event, and a listener that still saw eventActive ==
@@ -809,18 +845,28 @@ public class DragonManager {
     public int getCountdownSeconds()        { return countdownSeconds; }
 
     /**
+     * Max health read from the attribute. {@code LivingEntity.getMaxHealth()} is
+     * deprecated in the Paper API; the attribute is its replacement and holds the
+     * same value. Returns 0 when the entity has no max health attribute.
+     */
+    public static double maxHealthOf(LivingEntity entity) {
+        AttributeInstance maxHealth = entity.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        return maxHealth != null ? maxHealth.getValue() : 0.0;
+    }
+
+    /**
      * Resolves the active dragon by UUID. Does not change event state.
      *
      * <p>Main thread only: it touches live entity state. Async callers such as
      * PlaceholderAPI must read {@link #getCachedHealth()} instead.
      */
-    public EnderDragon getActiveDragon() {
+    public LivingEntity getActiveDragon() {
         UUID uuid = activeDragonUUID;
         if (uuid == null) return null;
-        // O(1) on Paper. Scanning every EnderDragon in the world ran once per
+        // O(1) on Paper. Scanning every living entity in the world ran once per
         // second from the boss bar task plus once per menu build.
         Entity entity = Bukkit.getEntity(uuid);
-        return entity instanceof EnderDragon dragon ? dragon : null;
+        return entity instanceof LivingEntity living ? living : null;
     }
 
     /** Dragon health as of the last boss bar tick. Safe to read from any thread. */

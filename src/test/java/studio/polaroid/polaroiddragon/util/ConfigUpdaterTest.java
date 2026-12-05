@@ -269,8 +269,8 @@ class ConfigUpdaterTest {
     @Test
     void firstUpdateBacksUpAddsTheVersionAndKeepsCrlf() throws IOException {
         List<String> bundled = bundledConfig();
-        int version = bundled.indexOf("config-version: 1");
-        assertTrue(version > 0, "the shipped config.yml must declare config-version: 1");
+        int version = bundled.indexOf("config-version: 2");
+        assertTrue(version > 0, "the shipped config.yml must declare config-version: 2");
         List<String> userLines = new ArrayList<>(bundled);
         userLines.subList(version - 1, version + 2).clear();
 
@@ -284,7 +284,7 @@ class ConfigUpdaterTest {
         }
 
         assertEquals(0, first.fromVersion());
-        assertEquals(1, first.toVersion());
+        assertEquals(2, first.toVersion());
         assertTrue(first.changed());
         assertEquals(folder.resolve("config.yml.v0.bak"), first.backup());
         assertArrayEquals(original, Files.readAllBytes(first.backup()));
@@ -350,11 +350,11 @@ class ConfigUpdaterTest {
         // Remove the blank line before the comment through the last line of the block.
         List<String> userLines = new ArrayList<>(bundled);
         userLines.subList(start - 1, banner - 1).clear();
-        int version = userLines.indexOf("config-version: 1");
+        int version = userLines.indexOf("config-version: 2");
         userLines.subList(version - 1, version + 2).clear();
 
         List<String> expected = new ArrayList<>(bundled);
-        int bundledVersion = expected.indexOf("config-version: 1");
+        int bundledVersion = expected.indexOf("config-version: 2");
         expected.subList(bundledVersion - 1, bundledVersion + 2).clear();
 
         ConfigUpdater.MergeResult result = ConfigUpdater.merge(userLines, bundled, Set.of("rewards.positions"));

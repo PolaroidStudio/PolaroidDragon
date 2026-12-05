@@ -32,6 +32,10 @@
             <id>fancyinnovations-releases</id>
             <url>https://repo.fancyinnovations.com/releases</url>
         </repository>
+        <repository>
+            <id>lumine</id>
+            <url>https://mvn.lumine.io/repository/maven-public/</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -72,6 +76,17 @@
             <groupId>com.github.MilkBowl</groupId>
             <artifactId>VaultAPI</artifactId>
             <version>1.7.1</version>
+            <scope>provided</scope>
+        </dependency>
+        <!--
+            Optional MythicMobs integration (hook/MythicMobsHook). Compile-time only:
+            the plugin runs fine without MythicMobs installed, and no class from
+            this artifact is loaded unless the plugin is enabled at runtime.
+        -->
+        <dependency>
+            <groupId>io.lumine</groupId>
+            <artifactId>Mythic-Dist</artifactId>
+            <version>5.12.1</version>
             <scope>provided</scope>
         </dependency>
         <!--

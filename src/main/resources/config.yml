@@ -49,7 +49,7 @@
 # ══════════════════════════════════════════════
 
 # Used by the plugin to add new options on update. Do not edit.
-config-version: 1
+config-version: 2
 
 # ── LANGUAGE ──────────────────────────────────
 # The message file the plugin loads: lang/messages_<language>.yml
@@ -69,6 +69,10 @@ dragon:
   health: 400.0
   # The dragon's display name. Accepts MiniMessage; the gradient is the Polaroid identity.
   name: "<b><gradient:#eb4b30:#f3842c:#f2c42f:#95d027>Ancestral Dragon</gradient></b>"
+  # MythicMobs internal ID. Blank = vanilla Ender Dragon. Any entity type works. When set, health and name come from the MythicMob config; dragon.health and dragon.name are ignored.
+  mythic-mob: ""
+  # Level passed to MythicMobs when the boss spawns.
+  mythic-mob-level: 1
 
 event:
   auto-spawn: true

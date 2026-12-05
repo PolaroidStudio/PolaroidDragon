@@ -132,6 +132,28 @@ some clients only re-read a skin when the entity is re-added.
 These work without FancyNpcs — they only need PlaceholderAPI. Run
 `/polaroiddragon placeholders` in-game for the full list.
 
+## MythicMobs
+
+With [MythicMobs](https://mythiccraft.io/) installed, the event boss can be any
+MythicMob, not only an ender dragon. Set its internal ID under `dragon` in
+`config.yml`:
+
+```yaml
+dragon:
+  mythic-mob: "AncestralDragon"   # MythicMobs internal ID. Blank = vanilla Ender Dragon.
+  mythic-mob-level: 1             # level passed to MythicMobs
+```
+
+- Any entity type works. The mob is tracked as a living entity, so the boss bar,
+  damage ranking, rewards and `/polaroiddragon info` behave the same for it.
+- When a MythicMob is set, its health and name come from the MythicMob config.
+  `dragon.health` and `dragon.name` are ignored.
+- Leave `mythic-mob` blank to keep the vanilla Ender Dragon, which is the default.
+- If the ID does not exist, MythicMobs is not installed, or the spawn fails, the
+  plugin logs the reason and spawns the vanilla dragon, so the event still runs.
+- Set the mob to not despawn in its MythicMobs config (for example `Despawn: false`).
+  That lets it survive a restart, because the plugin re-adopts the boss on startup.
+
 ## Building
 
 ```bash
