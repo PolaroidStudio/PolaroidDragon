@@ -7,6 +7,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 
 public class MenuConfig {
@@ -29,6 +30,7 @@ public class MenuConfig {
         if (!menuFile.exists()) {
             plugin.saveResource("menus.yml", false);
         }
+        plugin.updateBundledFile("menus.yml", Set.of());
         config = YamlConfiguration.loadConfiguration(menuFile);
     }
 

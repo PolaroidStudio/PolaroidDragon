@@ -33,6 +33,9 @@
 #
 # ══════════════════════════════════════════════
 
+# Used by the plugin to add new options on update. Do not edit.
+config-version: 1
+
 # ─────────────────────────────────────────────
 #  VIEW: INFO  (/polaroiddragon info)
 # ─────────────────────────────────────────────

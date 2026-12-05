@@ -85,6 +85,15 @@ Every player-facing string lives in a configuration file. Nothing is hardcoded.
 > **Do not commit your `webhook.yml`** once you have filled in the URL — a
 > Discord webhook URL is a credential.
 
+### Updating
+
+On startup and on `/polaroiddragon reload`, options added by a plugin update are inserted into
+`config.yml`, `menus.yml`, `webhook.yml` and the lang files. Your existing values and formatting
+are never changed, and a backup `<file>.v<old>.bak` is written before any edit. `rewards.positions`
+is never filled in.
+
+> **For maintainers:** bump `config-version` in a bundled file whenever you add keys to it.
+
 ## Hunter NPCs
 
 With [FancyNpcs](https://modrinth.com/plugin/fancynpcs) installed, an NPC can

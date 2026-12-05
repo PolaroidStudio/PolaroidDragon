@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class DragonCommand implements CommandExecutor, TabCompleter {
@@ -138,6 +139,7 @@ public class DragonCommand implements CommandExecutor, TabCompleter {
 
             case "reload" -> {
                 if (!sender.hasPermission("polaroiddragon.admin.reload")) { noPerms(sender); return true; }
+                plugin.updateBundledFile("config.yml", Set.of("rewards.positions"));
                 plugin.reloadConfig();
                 messages.reload();
                 plugin.getMenuConfig().reload();

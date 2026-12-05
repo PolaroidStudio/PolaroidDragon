@@ -22,6 +22,9 @@
 # — do not use Minecraft color codes (& or §) here, Discord does not read them.
 # ══════════════════════════════════════════════
 
+# Used by the plugin to add new options on update. Do not edit.
+config-version: 1
+
 enabled: false
 
 url: ""

@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 
 public class DiscordWebhookManager {
 
@@ -36,6 +37,7 @@ public class DiscordWebhookManager {
         if (!configFile.exists()) {
             plugin.saveResource("webhook.yml", false);
         }
+        plugin.updateBundledFile("webhook.yml", Set.of());
         config = YamlConfiguration.loadConfiguration(configFile);
     }
 

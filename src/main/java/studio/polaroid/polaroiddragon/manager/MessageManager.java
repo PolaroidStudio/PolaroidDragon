@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Loads lang/messages_&lt;language&gt;.yml and resolves message keys.
@@ -48,9 +49,11 @@ public class MessageManager {
         migrateLegacyMessagesFile();
 
         saveResourceIfMissing("lang/messages_" + BASE_LANGUAGE + ".yml");
+        plugin.updateBundledFile("lang/messages_" + BASE_LANGUAGE + ".yml", Set.of());
 
         String language = plugin.getConfig().getString("language", BASE_LANGUAGE);
         saveResourceIfMissing("lang/messages_" + language + ".yml");
+        plugin.updateBundledFile("lang/messages_" + language + ".yml", Set.of());
 
         File file = new File(plugin.getDataFolder(), "lang/messages_" + language + ".yml");
         if (!file.exists()) {

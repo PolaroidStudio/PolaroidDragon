@@ -47,6 +47,9 @@
 #
 # ══════════════════════════════════════════════
 
+# Lo usa el plugin para añadir opciones nuevas al actualizar. No lo edites.
+config-version: 1
+
 # Banner del plugin. El degradado de POLAROID es la marca y no debería cambiarse;
 # el nombre del plugin va detrás, en el color de acento.
 prefix: "<b><#eb4b30>PO</#eb4b30><#f3842c>LA</#f3842c><#f2c42f>RO</#f2c42f><#95d027>ID</#95d027> <#289bd0>DRAGON</#289bd0> <#315a7a>┇</b> "

@@ -18,8 +18,14 @@ import studio.polaroid.polaroiddragon.manager.PendingRewardManager;
 import studio.polaroid.polaroiddragon.manager.StatsManager;
 import studio.polaroid.polaroiddragon.placeholder.DragonPlaceholder;
 import studio.polaroid.polaroiddragon.util.CompatibilityCheck;
+import studio.polaroid.polaroiddragon.util.ConfigUpdater;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Set;
 
 public class PolaroidDragon extends JavaPlugin {
 
@@ -42,6 +48,8 @@ public class PolaroidDragon extends JavaPlugin {
 
         instance = this;
         saveDefaultConfig();
+        updateBundledFile("config.yml", Set.of("rewards.positions"));
+        reloadConfig();
         messageManager = new MessageManager(this);
         menuConfig = new MenuConfig(this);
 
@@ -110,6 +118,25 @@ public class PolaroidDragon extends JavaPlugin {
         }
 
         getLogger().info("PolaroidDragon enabled.");
+    }
+
+    /** Adds options introduced by a newer plugin version to a data-folder copy of a bundled file. */
+    public void updateBundledFile(String resourcePath, Set<String> userOwnedSections) {
+        File target = new File(getDataFolder(), resourcePath);
+        if (!target.exists()) return;
+
+        try (InputStream bundled = getResource(resourcePath)) {
+            if (bundled == null) return;
+            ConfigUpdater.Result result = ConfigUpdater.update(target.toPath(), bundled, userOwnedSections);
+            if (result.changed()) {
+                String added = result.addedPaths().isEmpty() ? "nothing" : String.join(", ", result.addedPaths());
+                getLogger().info("Updated " + resourcePath + " from v" + result.fromVersion()
+                        + " to v" + result.toVersion() + "; added: " + added
+                        + ". Backup: " + result.backup().getFileName());
+            }
+        } catch (IOException e) {
+            getLogger().warning("Could not update " + resourcePath + ": " + e.getMessage());
+        }
     }
 
     /**

@@ -47,6 +47,9 @@
 #
 # ══════════════════════════════════════════════
 
+# Used by the plugin to add new options on update. Do not edit.
+config-version: 1
+
 # The plugin banner. POLAROID's gradient is the brand and should not be changed;
 # the plugin name after it is in the accent colour.
 prefix: "<b><#eb4b30>PO</#eb4b30><#f3842c>LA</#f3842c><#f2c42f>RO</#f2c42f><#95d027>ID</#95d027> <#289bd0>DRAGON</#289bd0> <#315a7a>┇</b> "
