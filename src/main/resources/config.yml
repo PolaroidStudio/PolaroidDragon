@@ -122,6 +122,7 @@ bossbar:
 #                %top4_name%  %top4_damage%
 #                %top5_name%  %top5_damage%
 #    timeout   → same as death (killer = "Nobody")
+#    not-enough-players → %online%  %required%  %next_event%
 # ══════════════════════════════════════════════
 phases:
 
@@ -249,6 +250,33 @@ phases:
       sound:
         enabled: true
         content: ENTITY_ENDER_DRAGON_DEATH
+
+  # Notification for when the event is postponed because too few players are online
+  not-enough-players:
+    notification:
+      chat:
+        enabled: true
+        content:
+          - ''
+          - '<#315a7a>▬▬▬ <b><gradient:#eb4b30:#f3842c:#f2c42f:#95d027>EVENT POSTPONED</gradient></b> <#315a7a>▬▬▬'
+          - ''
+          - '<#f2c42f> • <#E9FDFB>The Ancestral Dragon needs <#f2c42f>%required% <#E9FDFB>players online'
+          - '<#f2c42f> • <#E9FDFB>Only <#f2c42f>%online% <#E9FDFB>were online, so the event was postponed'
+          - '<#f2c42f> • <#E9FDFB>Next attempt: <#f2c42f>%next_event%'
+          - ''
+      actionbar:
+        enabled: false
+        content: ''
+      title:
+        enabled: true
+        title: '<b><#eb4b30>Event postponed</b>'
+        subtitle: '<#E9FDFB>Not enough players <#315a7a>(<#f2c42f>%online%<#315a7a>/<#f2c42f>%required%<#315a7a>)'
+        fade-in: 10
+        stay: 60
+        fade-out: 10
+      sound:
+        enabled: true
+        content: BLOCK_NOTE_BLOCK_BASS
 
 # ══════════════════════════════════════════════
 #  REWARDS

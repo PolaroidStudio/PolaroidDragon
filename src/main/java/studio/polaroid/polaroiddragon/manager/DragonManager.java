@@ -204,11 +204,18 @@ public class DragonManager {
                 scheduleTask = null;
 
                 int minPlayers = plugin.getConfig().getInt("event.min-players", 1);
-                if (Bukkit.getOnlinePlayers().size() < minPlayers) {
+                int online = Bukkit.getOnlinePlayers().size();
+                if (online < minPlayers) {
                     plugin.getLogger().info("Not enough players ("
-                            + Bukkit.getOnlinePlayers().size() + "/" + minPlayers
+                            + online + "/" + minPlayers
                             + "). Event postponed to the next scheduled time.");
+                    // Reschedule first so the notice can name the next attempt.
                     scheduleNextEvent();
+                    Map<String, String> ph = new HashMap<>();
+                    ph.put("%online%", String.valueOf(online));
+                    ph.put("%required%", String.valueOf(minPlayers));
+                    ph.put("%next_event%", scheduleManager.getNextFullString());
+                    NotificationSender.send(plugin.getConfig(), "phases.not-enough-players.notification", ph);
                     return;
                 }
 
