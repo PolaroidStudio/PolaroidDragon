@@ -60,6 +60,10 @@ general:
   config-reloaded:
     text: "<#95d027>Configuration reloaded."
     prefix: true
+  # Shown when the console runs a subcommand that needs a position in the world.
+  players-only:
+    text: "<#eb4b30>Only a player can use that; the console has no position."
+    prefix: true
   # Used as %killer% when the dragon despawns on timeout and nobody landed the final blow.
   # Plain text — it is substituted inside other messages, so it carries no colour of its own.
   no-killer: "Nobody"
@@ -109,6 +113,22 @@ event:
     prefix: true
   event-stopped:
     text: "<#95d027>Event stopped."
+    prefix: true
+  # /polaroiddragon setspawn — %world%, %x%, %y%, %z%
+  spawn-point-set:
+    text: "<#95d027>Dragon spawn point set to <#f2c42f>%world% <#315a7a>| <#289bd0>%x%<#315a7a>, <#289bd0>%y%<#315a7a>, <#289bd0>%z%<#95d027>."
+    prefix: true
+  # A warning, not a refusal: spawning outside the End is legal but rarely intended.
+  spawn-point-not-end:
+    text: "<#f2c42f>Heads up: that world is not an End world."
+    prefix: true
+  # The dragon already in the world keeps its position; only the next event moves.
+  spawn-point-event-running:
+    text: "<#f2c42f>Heads up: an event is running, so the new point applies from the next one."
+    prefix: true
+  # config.yml could not be written, or it has no dragon.spawn-* keys. See the console.
+  spawn-point-save-failed:
+    text: "<#eb4b30>The spawn point could not be saved to config.yml; see the console."
     prefix: true
 
 # /polaroiddragon info — also used as the item name and lore of the status item in the GUI.
@@ -222,6 +242,7 @@ help:
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon start        <#315a7a>— <#b6c1ec>start the countdown"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon spawn        <#315a7a>— <#b6c1ec>spawn the dragon immediately"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon stop         <#315a7a>— <#b6c1ec>stop the event"
+    - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon setspawn     <#315a7a>— <#b6c1ec>set the dragon spawn point where you stand"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon top          <#315a7a>— <#b6c1ec>all-time Hall of Fame"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon top evento   <#315a7a>— <#b6c1ec>current event top"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon info         <#315a7a>— <#b6c1ec>event status"

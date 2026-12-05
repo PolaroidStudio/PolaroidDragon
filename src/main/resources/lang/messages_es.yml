@@ -60,6 +60,10 @@ general:
   config-reloaded:
     text: "<#95d027>Configuración recargada."
     prefix: true
+  # Se muestra cuando la consola usa un subcomando que necesita una posición en el mundo.
+  players-only:
+    text: "<#eb4b30>Solo un jugador puede usar eso; la consola no tiene posición."
+    prefix: true
   # Se usa como %killer% cuando el dragón desaparece por tiempo agotado y nadie dio el golpe final.
   # Texto plano: se sustituye dentro de otros mensajes, por eso no lleva color propio.
   no-killer: "Nadie"
@@ -109,6 +113,22 @@ event:
     prefix: true
   event-stopped:
     text: "<#95d027>Evento detenido."
+    prefix: true
+  # /polaroiddragon setspawn — %world%, %x%, %y%, %z%
+  spawn-point-set:
+    text: "<#95d027>Punto de aparición del dragón fijado en <#f2c42f>%world% <#315a7a>| <#289bd0>%x%<#315a7a>, <#289bd0>%y%<#315a7a>, <#289bd0>%z%<#95d027>."
+    prefix: true
+  # Es un aviso, no un rechazo: aparecer fuera del End es legal pero casi nunca se busca.
+  spawn-point-not-end:
+    text: "<#f2c42f>Aviso: ese mundo no es un mundo del End."
+    prefix: true
+  # El dragón que ya está en el mundo mantiene su posición; solo cambia el próximo evento.
+  spawn-point-event-running:
+    text: "<#f2c42f>Aviso: hay un evento en curso, así que el nuevo punto se aplica desde el siguiente."
+    prefix: true
+  # No se ha podido escribir config.yml, o no tiene las claves dragon.spawn-*. Mira la consola.
+  spawn-point-save-failed:
+    text: "<#eb4b30>No se ha podido guardar el punto de aparición en config.yml; mira la consola."
     prefix: true
 
 # /polaroiddragon info — también da nombre y lore al ítem de estado del menú.
@@ -222,6 +242,7 @@ help:
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon start        <#315a7a>— <#b6c1ec>inicia la cuenta atrás"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon spawn        <#315a7a>— <#b6c1ec>invoca al dragón de inmediato"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon stop         <#315a7a>— <#b6c1ec>detiene el evento"
+    - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon setspawn     <#315a7a>— <#b6c1ec>fija el punto de aparición donde estás"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon top          <#315a7a>— <#b6c1ec>salón de la fama histórico"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon top evento   <#315a7a>— <#b6c1ec>top del evento actual"
     - "<#f2c42f>▸ <#E9FDFB>/polaroiddragon info         <#315a7a>— <#b6c1ec>estado del evento"

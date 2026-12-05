@@ -62,9 +62,13 @@ All commands are also available under the `/pdragon` alias.
 | `/polaroiddragon start` | `polaroiddragon.admin.start` |
 | `/polaroiddragon spawn` | `polaroiddragon.admin.spawn` |
 | `/polaroiddragon stop` | `polaroiddragon.admin.stop` |
+| `/polaroiddragon setspawn` | `polaroiddragon.admin.setspawn` |
 | `/polaroiddragon reload` | `polaroiddragon.admin.reload` |
 
-`polaroiddragon.admin` grants all four admin permissions and defaults to op.
+`setspawn` saves the dragon's spawn point at your own position, so you do not have
+to edit the `dragon.spawn-*` coordinates by hand. It applies immediately.
+
+`polaroiddragon.admin` grants all five admin permissions and defaults to op.
 
 ## Configuration
 

@@ -7,8 +7,11 @@ import studio.polaroid.polaroiddragon.manager.DamageTracker;
 import studio.polaroid.polaroiddragon.manager.DragonManager;
 import studio.polaroid.polaroiddragon.manager.MessageManager;
 import studio.polaroid.polaroiddragon.manager.StatsManager;
+import studio.polaroid.polaroiddragon.util.SpawnPointWriter;
 import studio.polaroid.polaroiddragon.util.TimeUtil;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -18,6 +21,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -122,6 +128,14 @@ public class DragonCommand implements CommandExecutor, TabCompleter {
                 sendPlaceholders(sender);
             }
 
+            case "setspawn" -> {
+                if (!sender.hasPermission("polaroiddragon.admin.setspawn")) { noPerms(sender); return true; }
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(messages.component("general.players-only")); return true;
+                }
+                setSpawnHere(player);
+            }
+
             case "reload" -> {
                 if (!sender.hasPermission("polaroiddragon.admin.reload")) { noPerms(sender); return true; }
                 plugin.reloadConfig();
@@ -136,6 +150,77 @@ public class DragonCommand implements CommandExecutor, TabCompleter {
         }
 
         return true;
+    }
+
+    // ─────────────────────────────────────────────
+    //  SET SPAWN
+    // ─────────────────────────────────────────────
+
+    /**
+     * Stores the player's current position as the dragon's spawn point.
+     *
+     * <p>The file is edited through {@link SpawnPointWriter} rather than
+     * {@code plugin.saveConfig()}: see that class for why a full save would
+     * reformat a config.yml the server owner still has to read. Because that
+     * writer only touches the file, the running config is updated separately —
+     * {@link DragonManager#spawnDragon()} reads these four keys from
+     * {@code plugin.getConfig()} every time it runs, so setting them in memory
+     * is what makes the new point take effect without a manual reload.
+     */
+    private void setSpawnHere(Player player) {
+        Location location = player.getLocation();
+        World world = location.getWorld();
+
+        // Centre the dragon on the block the player is standing on. A player
+        // stands at an arbitrary point inside their block, and a spawn point
+        // that drifts by a few tenths every time the command is run reads as a
+        // bug; the block centre is reproducible and is what a builder means by
+        // "here". Y is kept as-is, because the height the player is hovering at
+        // is a deliberate choice, not an accident of where they stood.
+        double x = location.getBlockX() + 0.5;
+        double y = location.getY();
+        double z = location.getBlockZ() + 0.5;
+
+        Path configFile = new File(plugin.getDataFolder(), "config.yml").toPath();
+        try {
+            if (!SpawnPointWriter.write(configFile, world.getName(), x, y, z)) {
+                plugin.getLogger().warning("config.yml has no dragon.world / dragon.spawn-x / "
+                        + "spawn-y / spawn-z under a top-level 'dragon:' section; the spawn point "
+                        + "was not saved.");
+                player.sendMessage(messages.component("event.spawn-point-save-failed"));
+                return;
+            }
+        } catch (IOException e) {
+            plugin.getLogger().severe("Could not write config.yml: " + e.getMessage());
+            player.sendMessage(messages.component("event.spawn-point-save-failed"));
+            return;
+        }
+
+        // The file is now correct; mirror it into the loaded config so the very
+        // next spawn uses it. A full reloadConfig() would also work but would
+        // throw away any other unsaved runtime change, so set only these four.
+        plugin.getConfig().set("dragon.world", world.getName());
+        plugin.getConfig().set("dragon.spawn-x", x);
+        plugin.getConfig().set("dragon.spawn-y", y);
+        plugin.getConfig().set("dragon.spawn-z", z);
+
+        Map<String, String> placeholders = Map.of(
+                "%world%", world.getName(),
+                "%x%", SpawnPointWriter.format(x),
+                "%y%", SpawnPointWriter.format(y),
+                "%z%", SpawnPointWriter.format(z));
+        player.sendMessage(messages.component("event.spawn-point-set", placeholders));
+
+        // Two warnings rather than a block: both situations are legal, and an
+        // admin who is testing deliberately should not have to fight the plugin.
+        if (world.getEnvironment() != World.Environment.THE_END) {
+            player.sendMessage(messages.component("event.spawn-point-not-end"));
+        }
+        if (dragonManager.isAnyEventRunning()) {
+            // The dragon already in the world keeps its position; only the next
+            // event reads the config. Saying so avoids a bug report.
+            player.sendMessage(messages.component("event.spawn-point-event-running"));
+        }
     }
 
     // ─────────────────────────────────────────────
@@ -297,6 +382,7 @@ public class DragonCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission("polaroiddragon.admin.start")) options.add("start");
             if (sender.hasPermission("polaroiddragon.admin.spawn")) options.add("spawn");
             if (sender.hasPermission("polaroiddragon.admin.stop")) options.add("stop");
+            if (sender.hasPermission("polaroiddragon.admin.setspawn")) options.add("setspawn");
             if (sender.hasPermission("polaroiddragon.admin.reload")) options.add("reload");
             // Bukkit does not prefix-filter for an overridden completer, so
             // "/pd s<TAB>" would otherwise offer the whole list.

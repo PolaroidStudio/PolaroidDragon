@@ -14,7 +14,7 @@ commands:
     description: Main PolaroidDragon command
     aliases: [ pdragon ]
     permission: polaroiddragon.use
-    usage: /polaroiddragon <start|spawn|stop|top|info|placeholders|reload>
+    usage: /polaroiddragon <start|spawn|stop|setspawn|top|info|placeholders|reload>
 
 permissions:
   polaroiddragon.use:
@@ -27,6 +27,7 @@ permissions:
       polaroiddragon.admin.start: true
       polaroiddragon.admin.spawn: true
       polaroiddragon.admin.stop: true
+      polaroiddragon.admin.setspawn: true
       polaroiddragon.admin.reload: true
   polaroiddragon.admin.start:
     description: Allows starting the event countdown
@@ -36,6 +37,9 @@ permissions:
     default: false
   polaroiddragon.admin.stop:
     description: Allows stopping the running event
+    default: false
+  polaroiddragon.admin.setspawn:
+    description: Allows saving the dragon's spawn point at the player's position
     default: false
   polaroiddragon.admin.reload:
     description: Allows reloading the plugin configuration
